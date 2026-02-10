@@ -4,6 +4,7 @@ import {UserRow} from "../UserRow/UserRow.tsx";
 import {fetchUsers, $loading, resetUsers} from "../../entities/UserStore/UserStore.tsx";
 import {useUnit} from "effector-react";
 import {$activeSortedUsers} from "../../entities/UserStore/ChangeUserSort.tsx";
+import {EmptySearch} from "../EmptySearch/EmptySearch.tsx";
 
 
 export const PeopleList = () => {
@@ -28,7 +29,7 @@ export const PeopleList = () => {
         fetchUsers();
     }, []);
     return(
-        <ScrollView style={{backgroundColor: 'white'}} refreshControl={
+        <ScrollView style={{backgroundColor: 'white', height: '100%'}} refreshControl={
             <RefreshControl
             refreshing={refreshing}
             onRefresh={onRefresh}
@@ -43,19 +44,17 @@ export const PeopleList = () => {
                 </>
             ) : (
                 <>
-                    {users.map((user) => (
-                        <UserRow key={user.id} {...user}/>
-                    ))}
-                    {users.map((user) => (
-                        <UserRow key={user.id} {...user}/>
-                    ))}
-                    {users.map((user) => (
-                        <UserRow key={user.id} {...user}/>
-                    ))}
-                    {users.map((user) => (
-                        <UserRow key={user.id} {...user}/>
-                    ))}
-                    <View style={{height: 50}}></View>
+                    {users.length <= 0 ? (
+                        <EmptySearch />
+                    ) : (
+                        <>
+                            {users.map((user) => (
+                                <UserRow key={user.id} {...user}/>
+                            ))}
+                            <View style={{height: 50}}></View>
+                        </>
+                    )}
+
                 </>
             )}
         </ScrollView>
