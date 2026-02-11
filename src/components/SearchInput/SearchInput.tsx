@@ -1,7 +1,6 @@
 import {TextInput, Image, View, TouchableOpacity, Text, Keyboard} from "react-native";
-import {FilterFromInput} from "../FilterFromInput/FilterFromInput.tsx";
 import styles from './SSearchInput.ts'
-import {useEffect, useState} from "react";
+import React, {useEffect, useState} from "react";
 import {SortBottomSheet} from "../SortBottomSheet/SortBottomSheet.tsx";
 import {changeSearchQuery} from "../../entities/UserStore/ChangeUserSort.tsx";
 
@@ -61,39 +60,46 @@ export const SearchInput = () => {
         setIsSortSheetVisible(true);
     };
     return (
-        <View style={styles.Search}>
-            {isClicked ? (
-                <>
-                    <View style={styles.ActiveSearchBlock}>
-                        <Image style={styles.SearchImage} source={require('../../images/activeSearch.png')}/>
-                        <TextInput style={styles.ActiveSearchInput}
+        <>
+            {isSortSheetVisible && (
+                <SortBottomSheet visible={isSortSheetVisible} onClose={() => setIsSortSheetVisible(false)}/>
+            )}
+            <View style={styles.Search}>
+
+                {isClicked ? (
+                    <>
+                        <View style={styles.ActiveSearchBlock}>
+                            <Image style={styles.SearchImage} source={require('../../images/activeSearch.png')}/>
+                            <TextInput style={styles.ActiveSearchInput}
+                                       value={inputValue}
+                                       onChangeText={handleInputChange}
+                                       cursorColor='#6534FF'
+                                       placeholderTextColor='#C3C3C6'
+                                       placeholder='Введи имя, тег, почту...'></TextInput>
+                            {inputValue?.length > 0 ? (
+                                <TouchableOpacity onPress={handleClearInput}>
+                                    <Image source={require('../../images/X.png')}/></TouchableOpacity>
+                            ) : (
+                                <View style={styles.SearchImage}></View>
+                            )}
+                        </View>
+                        <TouchableOpacity onPress={handleCancel}>
+                            <Text style={styles.SearchBackButton}>Отмена</Text>
+                        </TouchableOpacity>
+                    </>
+                ) : (
+                    <View style={styles.SearchBlock}>
+                        <Image style={styles.SearchImage} source={require('../../images/search.png')}/>
+                        <TextInput onPress={handleSearchClick} style={styles.SearchInput}
                                    value={inputValue}
-                                   onChangeText={handleInputChange}
-                                   cursorColor='#6534FF'
                                    placeholderTextColor='#C3C3C6'
                                    placeholder='Введи имя, тег, почту...'></TextInput>
-                        {inputValue?.length > 0 ? (
-                            <TouchableOpacity onPress={handleClearInput}>
-                                <Image source={require('../../images/X.png')}/></TouchableOpacity>
-                        ) : (
-                            <View style={styles.SearchImage}></View>
-                        )}
+                        <TouchableOpacity onPress={handleFilterClick}>
+                            <Image source={require('../../images/filter.png')} />
+                        </TouchableOpacity>
                     </View>
-                    <TouchableOpacity onPress={handleCancel}>
-                        <Text style={styles.SearchBackButton}>Отмена</Text>
-                    </TouchableOpacity>
-                </>
-            ) : (
-                <View style={styles.SearchBlock}>
-                    <Image style={styles.SearchImage} source={require('../../images/search.png')}/>
-                    <TextInput onPress={handleSearchClick} style={styles.SearchInput}
-                               value={inputValue}
-                               placeholderTextColor='#C3C3C6'
-                               placeholder='Введи имя, тег, почту...'></TextInput>
-                    <FilterFromInput handleClick={handleFilterClick}/>
-                </View>
-            )}
-            <SortBottomSheet visible={isSortSheetVisible} onClose={() => setIsSortSheetVisible(false)}/>
-        </View>
+                )}
+            </View>
+        </>
     )
 }

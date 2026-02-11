@@ -1,22 +1,22 @@
-import {createStore, createEvent, combine} from 'effector';
-import {$formattedUsers} from "./FormatedUserStore.tsx";
-import IUser from "../../interfaces/IUser.tsx";
+import {createStore, createEvent, combine} from 'effector'
+import {$formattedUsers} from "./FormatedUserStore.tsx"
+import IUser from "../../interfaces/IUser.tsx"
 
-export type SortType = 'alphabet' | 'birthday';
+export type SortType = 'alphabet' | 'birthday'
 
-export const changeSort = createEvent<SortType>();
+export const changeSort = createEvent<SortType>()
 export const $currentSort = createStore<SortType>('alphabet')
     .on(changeSort, (_, sort) => sort);
 
-export const changeDepartmentFilter = createEvent<string | null>();
+export const changeDepartmentFilter = createEvent<string | null>()
 export const $selectedDepartment = createStore<string | null>(null)
-    .on(changeDepartmentFilter, (_, department) => department);
+    .on(changeDepartmentFilter, (_, department) => department)
 
-export const changeSearchQuery = createEvent<string>();
+export const changeSearchQuery = createEvent<string>()
 export const $searchQuery = createStore<string>('')
-    .on(changeSearchQuery, (_, query) => query);
+    .on(changeSearchQuery, (_, query) => query)
 
-export { $formattedUsers };
+export { $formattedUsers }
 
 export const $filteredUsers = combine(
     $formattedUsers,
@@ -30,8 +30,9 @@ export const $filteredUsers = combine(
         if (searchQuery.trim() !== '') {
             const query = searchQuery.toLowerCase().trim();
             filtered = filtered.filter(user =>
-                user.firstName.toLowerCase().includes(query) ||
-                user.userTag.toLowerCase().includes(query)
+                user.firstName.toLowerCase().includes(query) || // по имени
+                user.userTag.toLowerCase().includes(query) || // по нику
+                user.lastName.toLowerCase().includes(query) // по фамилии
             );
         }
         return filtered;
