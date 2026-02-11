@@ -93,7 +93,7 @@ export const SearchInput = () => {
                     <FilterFromInput handleClick={handleFilterClick}/>
                 </View>
             )}
-            {/*<SortBottomSheet visible={isSortSheetVisible} onClose={() => setIsSortSheetVisible(false)}/>*/}
+            <SortBottomSheet visible={isSortSheetVisible} onClose={() => setIsSortSheetVisible(false)}/>
         </View>
     )
 }

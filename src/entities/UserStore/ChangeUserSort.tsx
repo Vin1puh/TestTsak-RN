@@ -49,11 +49,21 @@ export const $filteredUsersByMonth = combine($filteredUsers, users => {
         'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'
     ];
     const grouped: Record<string, IUser[]> = {};
+
+    const now = new Date();
+    const currentYear = now.getFullYear();
+
     users.forEach(user => {
         if (!user.birthday) return;
         try {
             const date = new Date(user.birthday);
             if (isNaN(date.getTime())) return;
+            let birthdayThisYear = new Date(currentYear, date.getMonth(), date.getDate());
+            if (birthdayThisYear < now) {
+                birthdayThisYear = new Date(currentYear + 1, date.getMonth(), date.getDate());
+            }
+            (user as any).nextBirthday = birthdayThisYear.getTime();
+
             const monthName = months[date.getMonth()];
             if (!grouped[monthName]) {
                 grouped[monthName] = [];
@@ -62,6 +72,13 @@ export const $filteredUsersByMonth = combine($filteredUsers, users => {
         } catch {
 
         }
+    });
+    Object.keys(grouped).forEach(month => {
+        grouped[month].sort((a, b) => {
+            const aTime = (a as any).nextBirthday || 0;
+            const bTime = (b as any).nextBirthday || 0;
+            return aTime - bTime;
+        });
     });
     return grouped;
 });
@@ -78,8 +95,16 @@ export const $activeSortedUsers = combine(
                 'январь', 'февраль', 'март', 'апрель', 'май', 'июнь',
                 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'
             ];
+            const now = new Date();
+            const currentMonthIndex = now.getMonth();
+
+            const reorderedMonths = [
+                ...monthsOrder.slice(currentMonthIndex),
+                ...monthsOrder.slice(0, currentMonthIndex)
+            ];
+
             const result: IUser[] = [];
-            monthsOrder.forEach(month => {
+            reorderedMonths.forEach(month => {
                 if (usersByMonth[month]) {
                     result.push(...usersByMonth[month]);
                 }
