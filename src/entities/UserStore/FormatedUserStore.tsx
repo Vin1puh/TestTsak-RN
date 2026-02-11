@@ -1,5 +1,5 @@
 import {combine} from 'effector';
-import {formatDateToShort} from '../../utils/DateFormatter.tsx';
+import {calculateAge, formatDateToFull, formatDateToShort} from '../../utils/DateFormatter.tsx';
 import {$users} from "./UserStore.tsx";
 
 const departmentLabels: Record<string, string> = {
@@ -21,6 +21,8 @@ export const $formattedUsers = combine($users, users =>
     users.map(user => ({
         ...user,
         formattedBirthday: formatDateToShort(user.birthday),
+        longDate: formatDateToFull(user.birthday),
+        age: calculateAge(user.birthday),
         departmentLabel: user.department ? (departmentLabels[user.department] || user.department) : '',
     }))
 );
